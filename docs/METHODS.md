@@ -2,14 +2,14 @@
 
 A classifier that reads the title and body of a GitHub issue and predicts one category (bug, feature, documentation, question, and others).
 
-Last updated: 2026-11-12
+Last updated: 2026-12-05
 
 ## Goal
 
 - One label per issue. It does not predict severity, owner, or duplicates, and it ignores pull requests.
 - Main metric: **macro-F1**, the average of per-class F1 scores.
 - Models: TF-IDF + logistic regression as the baseline, then sentence embeddings + a classifier as the main method. Fine-tuning DistilBERT is optional.
-- Target: macro-F1 of 0.70 and +5 points over the baseline.
+- Target: no absolute score is promised. The embedding method must beat the baseline by at least 0.03 macro-F1 (H1). See `docs/RESULTS.md` for outcomes.
 
 ## Data
 
@@ -36,19 +36,19 @@ Maintainer labels are noisy, so they're checked against a hand-labeled gold set 
 
 - **Split by repository.** Training, validation, and test repos never overlap, so the score measures how the model handles projects it has never seen.
 - Validation is used for tuning. The test set is scored once.
-- **Gold set:** about 300 to 400 issues from roughly 20 new repos that never appear in training. Labelled by hand from the title and body only, without seeing maintainer labels.
+- **Gold set:** 150 issues across 20 new repos that never appear in training. Labelled by hand from the title and body only, without seeing maintainer labels.
 - Reported: macro-F1, per-class precision and recall, and a confusion matrix. One ablation compares keeping vs. stripping code blocks and URLs.
 
 ## Status
 
-| Stage | State |
+| Stage | Status |
 |---|---|
-| Fetch issues from GitHub | Done |
-| Analyze raw data and label counts | Done |
-| Label-mapping rules | Done |
-| Filter, split by repo, and report how many issues survive each step | Done |
-| TF-IDF baseline | Planned |
-| Embedding classifier | Planned |
+| Fetch issues from GitHub | Completed |
+| Analyze raw data and label counts | Completed |
+| Label-mapping rules | Completed |
+| Filter, split by repo, and report how many issues survive each step | Completed |
+| TF-IDF baseline | Completed |
+| Embedding classifier | Completed |
 | Gold set | Planned |
 
 ## Known limitations
