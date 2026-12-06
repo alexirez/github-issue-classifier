@@ -20,6 +20,8 @@ import argparse
 import json
 import platform
 import sys
+import time
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +35,13 @@ from sklearn.pipeline import make_pipeline
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "processed" / "cleaned_issues.jsonl"
 C_GRID = (0.1, 1, 10)
+
+def log_time(run, seconds, note=""):
+    """Append one line to data/training_times.txt (shared by every method for the cost comparison)."""
+    path = ROOT / "data" / "training_times.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(f"{datetime.now():%Y-%m-%d %H:%M}\t{run}\t{seconds:.0f}s ({seconds / 60:.1f} min)\t{note}\n")
 
 
 # ---------------------------------------------------------------------------
@@ -88,6 +97,7 @@ def main():
     classes = sorted(df["class"].unique())
     f = args.text_field
     print(f"text field: {f} | train {len(train)}, val {len(val)}, test {len(test)}")
+    t_start = time.time()
 
     # 1) choose C on validation macro-F1 (train-only fit)
     val_scores = {}
@@ -103,6 +113,7 @@ def main():
     model = make_model(best_C).fit(trval[f], trval["class"])
     y_pred = model.predict(test[f])
     y_true = test["class"].to_numpy()
+    log_time(f"tfidf_{f}", time.time() - t_start, f"chosen C={best_C}, covers C grid + refit + test prediction")
 
     macro = f1_score(y_true, y_pred, average="macro", labels=classes)
     single = test["matched_classes"].map(len).to_numpy() == 1

@@ -36,7 +36,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precisio
 from torch.utils.data import DataLoader
 from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
 
-from baseline_tfidf import DATA, ROOT, boot_indices, bootstrap_macro_f1, macro_f1_from_cm, repo_confusions
+from baseline_tfidf import (DATA, ROOT, boot_indices, bootstrap_macro_f1, log_time, macro_f1_from_cm, repo_confusions)
 
 H2_MARGIN = 0.03
 
@@ -53,7 +53,9 @@ class EncoderClassifier(nn.Module):
 
     def __init__(self, name, n_classes, dropout=0.1):
         super().__init__()
-        self.enc = AutoModel.from_pretrained(name)
+        # ModernBERT tries torch.compile by default, which needs Triton (unavailable on Windows)
+        extra = {"reference_compile": False} if "modernbert" in name.lower() else {}
+        self.enc = AutoModel.from_pretrained(name, **extra)
         self.drop = nn.Dropout(dropout)
         self.head = nn.Linear(self.enc.config.hidden_size, n_classes)
 
@@ -112,6 +114,8 @@ def main():
     ap.add_argument("--head-lr", type=float, default=1e-3, help="classification head learning rate")
     ap.add_argument("--max-epochs", type=int, default=8)
     ap.add_argument("--patience", type=int, default=2, help="stop after this many epochs without val gain")
+    ap.add_argument("--max-minutes", type=float, default=None,
+            help="training time budget: stop once the next epoch would exceed it")
     ap.add_argument("--seed", type=int, default=42, help="training seed")
     ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--boot-seed", type=int, default=42, help="must match the baselines for pairing")
@@ -160,6 +164,7 @@ def main():
 
     # ---- train with early stopping on validation macro-F1 -------------------------------------
     best_f1, best_epoch, history = -1.0, 0, []
+    train_start = time.time()
     for epoch in range(1, args.max_epochs + 1):
         model.train()
         t0, running = time.time(), 0.0
@@ -185,8 +190,13 @@ def main():
         elif epoch - best_epoch >= args.patience:
             print(f"no validation gain for {args.patience} epochs: stopping early")
             break
+        if args.max_minutes and (time.time() - train_start) + (time.time() - t0) > args.max_minutes * 60:
+            print(f"time budget of {args.max_minutes:g} min reached: stopping")
+            break
 
     # ---- score the test repos once, with the best-validation weights --------------------------
+    train_seconds = time.time() - train_start
+    log_time(run, train_seconds, f"epochs_run={len(history)}, best_epoch={best_epoch}, device={device}")
     model.load_state_dict(torch.load(best_path, map_location=device))
     y_pred = np.array([classes[i] for i in predict(model, test_dl, device)])
     y_true = test["class"].to_numpy()
@@ -220,10 +230,12 @@ def main():
         "method": "finetuned_encoder", "model": args.model, "text_field": f, "device": device,
         "hyperparameters": {"lr": args.lr, "head_lr": args.head_lr, "batch_size": args.batch_size,
                             "max_len": args.max_len, "max_epochs": args.max_epochs,
-                            "patience": args.patience, "seed": args.seed, "dropout": 0.1,
-                            "weight_decay": 0.01, "warmup": 0.06, "precision": "bf16 autocast" if device == "cuda" else "fp32"},
+                            "patience": args.patience, "max_minutes": args.max_minutes,
+                            "seed": args.seed, "dropout": 0.1, "weight_decay": 0.01, "warmup": 0.06, 
+                            "precision": "bf16 autocast" if device == "cuda" else "fp32"},
         "n_parameters": n_params, "best_epoch": best_epoch, "epochs_run": len(history), "history": history,
-        "best_val_macro_f1": best_f1,
+        "best_val_macro_f1": best_f1, 
+        "train_seconds": train_seconds,
         "test_macro_f1": macro, "test_macro_f1_single_match_only": macro_single,
         "test_accuracy": accuracy_score(y_true, y_pred),
         "bootstrap": {"B": args.boot, "seed": args.boot_seed, "ci95": [lo, hi]},
