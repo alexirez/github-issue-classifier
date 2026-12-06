@@ -34,7 +34,7 @@ import torch.nn.functional as F
 import transformers
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_recall_fscore_support
 from torch.utils.data import DataLoader
-from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import AutoConfig, AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
 
 from baseline_tfidf import (DATA, ROOT, boot_indices, bootstrap_macro_f1, log_time, macro_f1_from_cm, repo_confusions)
 
@@ -53,9 +53,11 @@ class EncoderClassifier(nn.Module):
 
     def __init__(self, name, n_classes, dropout=0.1):
         super().__init__()
-        # ModernBERT tries torch.compile by default, which needs Triton (unavailable on Windows)
-        extra = {"reference_compile": False} if "modernbert" in name.lower() else {}
-        self.enc = AutoModel.from_pretrained(name, **extra)
+        config = AutoConfig.from_pretrained(name)
+        # Some ModernBERT versions try torch.compile, which needs Triton (unavailable on Windows)
+        if hasattr(config, "reference_compile"):
+            config.reference_compile = False
+        self.enc = AutoModel.from_pretrained(name, config=config)
         self.drop = nn.Dropout(dropout)
         self.head = nn.Linear(self.enc.config.hidden_size, n_classes)
 
