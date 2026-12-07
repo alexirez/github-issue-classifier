@@ -1,4 +1,4 @@
-import json, os, time
+import argparse, json, os, time
 from pathlib import Path
 
 import requests
@@ -14,7 +14,11 @@ HEADERS = {
     "X-GitHub-Api-Version": "2022-11-28",
 }
 MAX_PER_REPO = 600          # cap per repo so no single project dominates
-OUT_DIR = ROOT / "data" / "raw"
+parser = argparse.ArgumentParser(description="Fetch issues for the repos listed in a text file.")
+parser.add_argument("--repos", default="configs/repos.txt", help="text file with one owner/name per line")
+parser.add_argument("--out", default="data/raw", help="folder for the raw .jsonl files")
+args = parser.parse_args()
+OUT_DIR = ROOT / args.out
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 skipped_run = []            # consecutive skipped repos, printed on one line
@@ -99,7 +103,7 @@ def fetch_repo(repo):
 
 if __name__ == "__main__":
     start = time.perf_counter()
-    for line in (ROOT / "configs" / "repos.txt").read_text().splitlines():
+    for line in (ROOT / args.repos).read_text().splitlines():
         line = line.split("#")[0].strip()
         if not line:
             continue
