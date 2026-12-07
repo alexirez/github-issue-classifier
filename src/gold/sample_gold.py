@@ -1,11 +1,11 @@
-"""Builds the gold-set sample: issues from the NEW gold repos, stratified by maintainer class.
+"""Builds the gold-set sample: issues from the gold repos, stratified by maintainer class.
 
 python src/gold/sample_gold.py [--n 150] [--seed 42]
 
 Reads   data/gold/raw/*.jsonl
         (fetch with: python src/fetch_issues.py --repos configs/gold-set-repos.txt --out data/gold/raw)
 Writes  data/gold/gold_sample.jsonl    (sample WITH the maintainer class: do not open until you finish labeling)
-        data/gold/gold_to_label.jsonl  (same issues, shuffled, WITHOUT maintainer labels: what you label)
+        data/gold/gold_to_label.jsonl  (same issues, shuffled, without maintainer labels)
         data/gold/pool_counts.csv      (issues available per repo and class)
 
 Same filters and label rules as the training data (src/filtering): duplicates dropped, issues with no
