@@ -1,0 +1,38 @@
+# Gold-set repositories: NONE of these appear in configs/repos.txt (the training/val/test repos).
+# One owner/name per line. Picked for a mix of languages and domains
+
+# Cloud / infrastructure
+kubernetes/minikube            # kind/bug, kind/feature, kind/support, kind/documentation, kind/cleanup
+kubernetes/ingress-nginx       # kind/*, security-related reports
+cilium/cilium                  # kind/bug, kind/enhancement, performance-related
+argoproj/argo-cd               # bug, enhancement, component labels
+grpc/grpc                      # kind/bug, kind/enhancement, kind/question
+bazelbuild/bazel               # type: bug, feature request, documentation, support / not a bug, process
+NixOS/nixpkgs                  # 0.kind: bug / enhancement / question; severity: security (vulnerability roundups)
+caddyserver/caddy              # bug, feature request, question, documentation, optimization
+
+# Data / databases / analytics
+apache/arrow                   # Type: bug, enhancement, usage, maintenance
+ClickHouse/ClickHouse          # bug, feature, question, performance
+pola-rs/polars                 # bug, enhancement, performance, documentation
+dask/dask                      # bug, enhancement, documentation
+pydata/xarray                  # bug, enhancement, documentation
+
+# Scientific / ML Python
+jax-ml/jax                     # bug, enhancement, question, performance
+numba/numba                    # bug, feature_request, question, performance
+
+# Python / JVM ecosystems (dependency-upgrade style type labels)
+celery/celery                  # Issue Type: Bug Report, Feature Request, Documentation
+spring-projects/spring-security  # type: bug, enhancement, dependency-upgrade, documentation, task
+micronaut-projects/micronaut-core  # type: bug, improvement, docs, question, dependency upgrade
+
+# Rust
+bevyengine/bevy                # C-Bug, C-Feature, C-Docs, C-Performance, C-Code-Quality
+tauri-apps/tauri               # type: bug, feature request, documentation, security
+
+# ---- spares: uncomment if the sampler reports a thin class ----
+# cert-manager/cert-manager    # kind/bug, kind/feature, kind/documentation, kind/cleanup
+# PowerShell/PowerShell        # Issue-Bug, Issue-Enhancement, Issue-Question
+# cypress-io/cypress           # type: bug, feature, enhancement, chore, dependency-style labels
+# rust-lang/rust-analyzer      # C-bug, C-enhancement, C-support
