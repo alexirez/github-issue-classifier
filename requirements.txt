@@ -1,0 +1,9 @@
+numpy
+pandas
+scikit-learn
+transformers
+sentence-transformers
+huggingface_hub
+matplotlib
+requests
+python-dotenv
