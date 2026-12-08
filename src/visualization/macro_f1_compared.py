@@ -45,7 +45,7 @@ def main():
     ax.set_xlim(0, 0.75)
     ax.set_xlabel("Macro-F1 (95% bootstrap interval over repositories)")
     ax.set_title("Macro-F1 on unseen repositories")
-    ax.legend(loc="lower right", fontsize=8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, fontsize=8, frameon=False)
     save(fig, "macro_f1_compared")
 
 
