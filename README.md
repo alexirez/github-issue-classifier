@@ -1,12 +1,27 @@
-# Cross-Repository GitHub Issue Classification
+<h1 align="center">Cross-Repository GitHub Issue Classification</h1>
 
-Predicts the type of a GitHub issue (bug, feature, documentation, question, maintenance,
-security, performance, dependency or other) from its title and body, and tests how well that
-works on projects the model has never seen. Three approaches are compared: TF-IDF with
+<p align="center">
+  GitHub issue classification: bug, feature, documentation, question, maintenance,
+security, performance, dependency or other.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white" alt="Python 3.14">
+  <img src="https://img.shields.io/badge/PyTorch-CUDA-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch with CUDA">
+  <img src="https://img.shields.io/badge/scikit--learn-TF--IDF%20%2B%20LR-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
+  <a href="https://github.com/alexirez/github-issue-classifier/releases/tag/v1.0"><img src="https://img.shields.io/badge/data%20%26%20models-v1.0-2ea44f" alt="Data and models v1.0"></a>
+</p>
+
+<p align="center">
+  <a href="#setup">Setup</a> · <a href="#run">Run</a> · <a href="docs/RESULTS.md">Results</a> · <a href="docs/METHODS.md">Methods</a>
+</p>
+
+**Introduction:** Predicts the type of a GitHub issue from its title and body, and tests results on projects 
+the model has never seen. TF-IDF with
 logistic regression, frozen MiniLM sentence embeddings with logistic regression, and
-fine-tuned transformer encoders (MiniLM and ModernBERT).
+fine-tuned transformer encoders (MiniLM and ModernBERT) are compared to learn the best use cases for classification.
 
-**Short summary:** TF-IDF + logistic regression on cleaned text is the best method, with macro-F1
+**Key findings:** TF-IDF + logistic regression on cleaned text is the best method, with macro-F1
 0.519 on 150 hand-checked issues from 20 unseen repositories, and it is also the cheapest technique to deploy.
 Larger and fine-tuned models did not improve results, likely because they fit the maintainers' noisy labeling 
 conventions instead of the issue content. 
@@ -14,22 +29,20 @@ conventions instead of the issue content.
 Full results: [docs/RESULTS.md](docs/RESULTS.md).
 
 ![Macro-F1 on unseen repositories](docs/visuals/macro_f1_compared.png)
-
-## Figures
-
+---
 ![Confusion matrices of TF-IDF + LR on cleaned text](docs/visuals/confusion_tfidf_text_clean.png)
-
+---
 ![Per-class F1 by run](docs/visuals/per_class_f1.png)
-
+---
 ![Fit on training repositories vs unseen data](docs/visuals/overfitting.png)
-
+---
 ![Maintainer labels vs gold labels](docs/visuals/label_agreement.png)
 
 ## Documentation
 
 - [docs/METHODS.md](docs/METHODS.md): methods and design decisions
 - [docs/RESULTS.md](docs/RESULTS.md): all results, tables and how to reproduce them
-- [docs/LABELING_GUIDE.md](docs/LABELING_GUIDE.md): how the gold set was labeled
+- [docs/LABELING_GUIDE.md](docs/LABELING_GUIDE.md): manual solution and labeling guide for people and AI agents
 
 ## Requirements
 
@@ -73,8 +86,8 @@ The repository contains scripts for fetching data, cleaning it, labeling and cou
 
 ## Run
 
-- All commands run from the repository root
-- The first run downloads MiniLM and ModernBERT from Hugging Face (about 700 MB)
+- All commands run from repository root
+- First run downloads MiniLM and ModernBERT from Hugging Face (about 700 MB)
 - The model weights and cleaned dataset are in the Release, only run the training and cleaning sections if you want to test with your own data
 
 **Compare all models on the gold set** (minutes):
