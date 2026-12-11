@@ -1,7 +1,4 @@
-# Secrets
 .env
-
-# Data and model outputs (large, and the raw issues aren't yours to redistribute)
 data/
 models/
 checkpoints/
