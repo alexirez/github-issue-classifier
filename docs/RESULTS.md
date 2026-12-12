@@ -1,4 +1,4 @@
-See [Reproduce section](#reproduce) to recreate these results.
+To reproduce these results, see [README.md](../README.md#run)
 
 ## Summary
 
@@ -156,67 +156,3 @@ with TF-IDF. Dependency has only 30 test issues from 4 repositories, so its scor
 - **H2: a fine-tuned encoder beats both TF-IDF and frozen MiniLM by at least 0.03.** Not
   supported. Fine-tuned MiniLM beat frozen MiniLM on the test repositories but fell 0.010 short
   of TF-IDF, and on the gold set both fine-tuned models scored significantly below TF-IDF.
-
-## Reproduce
-
-- Run all commands from the repo root.
-- The first run downloads MiniLM and ModernBERT from Hugging Face (about 700 MB)
-
-> [!NOTE]
-> **Download data-v1.zip from Releases and extract it** to make this faster. Otherwise, you'd have to train the models, run the tests, and generate the graphs yourself. The zip contains the cached embeddings, results, the gold set (required for some scripts to run), and all processed issues data to save you many hours.
-
-### Compare all results at once (fastest)
-
-If you have the data extracted, this will run relatively quickly since cached embeddings are included in the zip to avoid re-encoding.
-
-    python src/gold/evaluate_gold.py
-
-Prints every model's accuracy and macro-F1 on the gold set, ranked best first, with 95%
-intervals and the paired difference to TF-IDF on cleaned text. Must have the `data/` folder populated.
-
-This route skips retraining to save you ~2 hours and shows almost all results. Everything after this is optional if you want to view in more depth.
-
-### Fetch data
-
-Add a github token in the .env (GITHUB_TOKEN=) for higher hourly limits, then run:
-
-    python src/fetch_issues.py
-
-Note that fetching new data means the results of the experiment will differ.
-
-### Data cleaning, analysis and train-test splitting
-
-Map maintainer labels to the nine classes (one class per issue):
-
-    python src/filtering/filter_issues.py
-
-We can learn about the data's class distribution:
-
-    python src/analyze_data.py
-
-Generate the repository-level train/val/test split:
-
-    python src/training/split_data.py
-
-Build the model input text (raw and cleaned versions):
-
-    python src/cleaning/clean_issues.py
-
-From here, we would retrain and then evaluate results (the "Compare all results" section above does this)
-
-### Train from scratch (hours)
-
-If you want to test or train yourself, run the commands below to overwrite the weights provided. CUDA GPU required.
-
-    python src/training/baseline_tfidf.py
-    python src/training/baseline_tfidf.py --text-field text_raw
-    python src/training/minilm_lr.py
-    python src/training/minilm_lr.py --text-field text_raw
-    python src/training/finetune_encoder.py       # fine-tuned MiniLM
-    python src/training/finetune_modernbert.py    # fine-tuned ModernBERT
-
-### Build the figures (1 minute)
-
-To regenerate the graphs/figures in this project, run the following:
-
-    python src/visualization/make_figures.py   # builds every figure into docs/visuals/
