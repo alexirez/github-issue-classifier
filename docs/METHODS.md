@@ -189,4 +189,4 @@ data always gives the same labels, split and clean text. Re-fetching from GitHub
 different issues, because the newest 600 per repository change over time. The data snapshot used
 for the results is therefore published in the v1.0 release. With it, TF-IDF and frozen MiniLM
 reproduce the reported results exactly; fine-tuned scores may differ slightly between GPUs.
-Commands are in the README and in `docs/RESULTS.md` (Reproduce section).
+The commands to reproduce results are in the README.
