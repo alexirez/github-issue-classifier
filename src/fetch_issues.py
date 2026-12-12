@@ -1,5 +1,6 @@
 import argparse, json, os, time
 from pathlib import Path
+import warnings
 
 import requests
 from dotenv import load_dotenv
@@ -7,12 +8,15 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 
 load_dotenv(ROOT / ".env")
-TOKEN = os.environ["GITHUB_TOKEN"]
+TOKEN = os.environ.get("GITHUB_TOKEN")
 HEADERS = {
-    "Authorization": f"Bearer {TOKEN}",
     "Accept": "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
 }
+if TOKEN:
+    HEADERS["Authorization"] = f"Bearer {TOKEN}"
+else:
+    print("No GITHUB_TOKEN set: unauthenticated requests are limited to 60 per hour, so fetching will be very slow.\n")
 MAX_PER_REPO = 600          # cap per repo so no single project dominates
 parser = argparse.ArgumentParser(description="Fetch issues for the repos listed in a text file.")
 parser.add_argument("--repos", default="configs/repos.txt", help="text file with one owner/name per line")
