@@ -22,11 +22,9 @@ logistic regression, frozen MiniLM sentence embeddings with logistic regression,
 fine-tuned transformer encoders (MiniLM and ModernBERT) are compared to learn the best use cases for classification.
 
 **Key findings:** TF-IDF + logistic regression on cleaned text is the best method, with macro-F1
-0.519 on 150 hand-checked issues from 20 unseen repositories, and it is also the cheapest technique to deploy.
+0.519 on 150 issues from 20 unseen repositories, and it is also the cheapest technique to deploy.
 Larger and fine-tuned models did not improve results, likely because they fit the maintainers' noisy labeling 
-conventions instead of the issue content. 
-
-Full results: [docs/RESULTS.md](docs/RESULTS.md).
+conventions instead of the issue content.
 
 ![Macro-F1 on unseen repositories](docs/visuals/macro_f1_compared.png)
 ---
@@ -41,7 +39,7 @@ Full results: [docs/RESULTS.md](docs/RESULTS.md).
 ## Documentation
 
 - [docs/METHODS.md](docs/METHODS.md): methods and design decisions
-- [docs/RESULTS.md](docs/RESULTS.md): all results, tables and how to reproduce them
+- [docs/RESULTS.md](docs/RESULTS.md): all results and tables in more detail
 - [docs/LABELING_GUIDE.md](docs/LABELING_GUIDE.md): manual solution and labeling guide for people and AI agents
 
 ## Requirements
@@ -86,46 +84,71 @@ The repository contains scripts for fetching data, cleaning it, labeling and cou
 
 ## Run
 
-- All commands run from repository root
-- First run downloads MiniLM and ModernBERT from Hugging Face (about 700 MB)
-- The model weights and cleaned dataset are in the Release, only run the training and cleaning sections if you want to test with your own data
+- Run all commands from the repo root.
+- The first run downloads MiniLM and ModernBERT from Hugging Face (about 700 MB)
 
-**Compare all models on the gold set** (minutes):
+> [!NOTE]
+> **Make sure `data-v1.0.zip` from Releases was extracted** to make this faster. Otherwise, you'd have to train the models, run the tests, and generate the graphs yourself. The zip contains the cached embeddings, results, the gold set (required for some scripts to run), and all processed issues data to save you many hours.
+
+### Compare all results at once (fastest)
+
+If you have the data extracted, this will run relatively quickly since cached embeddings are included in the zip to avoid re-encoding.
 
     python src/gold/evaluate_gold.py
 
-**Overfitting check** (slow without GPU):
+Prints every model's accuracy and macro-F1 on the gold set, ranked best first, with 95%
+intervals and the paired difference to TF-IDF on cleaned text. Must have the `data/` folder populated.
 
-    python src/training/score_splits.py
+This route skips retraining to save you ~2 hours and shows almost all results. Everything after this is optional if you want to view in more depth.
 
-**Building the figures** in `docs/visuals/`:
+### Fetch data (optional)
+Add a github token in the .env (GITHUB_TOKEN=) for higher hourly limits, then run:
 
-    python src/visualization/make_figures.py
+    python src/fetch_issues.py
 
-**Train every model again** (2 to 3 hours with a GPU). The release already contains the trained models so this is optional. These scripts always retrain from scratch and
-overwrite `data/results/` and `data/models/`, so back those folders up first if you choose to retrain.
+Note that fetching new data means the results of the experiment will differ.
+
+### Data cleaning, analysis and train-test splitting (optional)
+
+Map maintainer labels to the nine classes (one class per issue):
+
+    python src/filtering/filter_issues.py
+
+We can learn about the data's class distribution:
+
+    python src/analyze_data.py
+
+Generate the repository-level train/val/test split:
+
+    python src/training/split_data.py
+
+Build the model input text (raw and cleaned versions):
+
+    python src/cleaning/clean_issues.py
+
+From here, we would retrain and then evaluate results (the "Compare all results" section above does this)
+
+### Train from scratch (hours)
+
+If you want to test or train yourself, run the commands below to overwrite the weights provided. CUDA GPU required.
 
     python src/training/baseline_tfidf.py
     python src/training/baseline_tfidf.py --text-field text_raw
     python src/training/minilm_lr.py
     python src/training/minilm_lr.py --text-field text_raw
-    python src/training/finetune_encoder.py
-    python src/training/finetune_modernbert.py
+    python src/training/finetune_encoder.py       # fine-tuned MiniLM
+    python src/training/finetune_modernbert.py    # fine-tuned ModernBERT
 
-## Rebuilding the dataset from GitHub (optional)
+### Build the figures (1 minute)
 
-The release already contains the processed data. To collect new data, put a GitHub token in
-a `.env` file at the root (`GITHUB_TOKEN=...`) and run the commands below. Note that fetching 100 repos worth of data can take ~3 hours.
+To regenerate the graphs/figures in this project, run the following:
 
-    python src/fetch_issues.py
-    python src/filtering/filter_issues.py
-    python src/training/split_data.py
-    python src/cleaning/clean_issues.py
+    python src/visualization/make_figures.py   # builds every figure into docs/visuals/
 
-The gold set is labeled following `docs/LABELING_GUIDE.md`, either by hand with `label_gold.py`
-(a terminal tool, one key press per issue) or by giving the guide and `data/gold/gold_to_label.jsonl`
-to an LLM. Either way, the labels go in `data/gold/labels_<annotator>.csv` with `id` and `label` columns.
+### Rebuild the gold set (optional)
+
+The gold set is already in the data zip, but if you wanted to rebuild it, this repo has a dedicated tool to speed up the process. A person would follow `docs/LABELING_GUIDE.md`, either by hand with `label_gold.py` (a script to view and label issues quickly in the terminal) or by giving the guide and `data/gold/gold_to_label.jsonl` to an LLM. Labels go in `data/gold/labels_<annotator>.csv` with `id` and `label` columns.
 
     python src/fetch_issues.py --repos configs/gold-set-repos.txt --out data/gold/raw
     python src/gold/sample_gold.py
-    python src/gold/label_gold.py --annotator human  # writes data/gold/labels_human.csv
+    python src/gold/label_gold.py --annotator human
