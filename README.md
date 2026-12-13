@@ -143,6 +143,7 @@ If you want to test or train yourself, run the commands below to overwrite the w
 
 To regenerate the graphs/figures in this project, run the following:
 
+    python src/training/split_data.py
     python src/visualization/make_figures.py   # builds every figure into docs/visuals/
 
 ### Rebuild the gold set (optional)
