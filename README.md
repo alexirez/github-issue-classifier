@@ -92,21 +92,21 @@ The repository contains scripts for fetching data, cleaning it, labeling and cou
 
 ### Compare all results at once (fastest)
 
-If you have the data extracted, this will run relatively quickly since cached embeddings are included in the zip to avoid re-encoding.
+If you have the data extracted, this will run relatively quickly (20 minutes) since cached embeddings are included in the zip to avoid re-encoding.
 
     python src/gold/evaluate_gold.py
 
 Prints every model's accuracy and macro-F1 on the gold set, ranked best first, with 95%
 intervals and the paired difference to TF-IDF on cleaned text. Must have the `data/` folder populated.
 
-This route skips retraining to save you ~2 hours and shows almost all results. Everything after this is optional if you want to view in more depth.
+This route skips retraining to save you 2+ hours and shows almost all results. Everything after this is optional if you want to view in more depth.
 
 ### Fetch data (optional)
 Add a github token in the .env (GITHUB_TOKEN=) for higher hourly limits, then run:
 
     python src/fetch_issues.py
 
-Note that fetching new data means the results of the experiment will differ.
+Note that fetching new data means the results of the experiment will differ. You also must specify the repos to fetch issues from in `configs/repos.txt`.
 
 ### Data cleaning, analysis and train-test splitting (optional)
 
